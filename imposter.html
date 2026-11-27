@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaun Hai Imposter?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Tiro+Devanagari+Hindi&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, friendly desi party game for ages 8+, festive and playful
+   IDEA: festival-time party cards under a marigold toran, a secret on the back
+   PICTURE: a lineup of round blob kids, one wearing a mask; the flip card is the play surface
+   COLOUR and TYPE: marigold ground, rani pink action, peacock teal for "safe"; Baloo 2 + Nunito
+   LAYOUT: one narrow column of thick-bordered cards, big tap targets, stacked on every width */
+:root{color-scheme:light dark;--bg:light-dark(#ffb627,#1f1630);--ink:light-dark(#2a1a12,#fff1d6);--card:light-dark(#fff8ec,#2d2142);--soft:light-dark(#ffd98a,#3b2c55);--coral:#d4146f;--teal:#007f73;--muted:light-dark(#5a5570,#bdb6d6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,9vw,52px)}h2{font-size:32px}h3{font-size:20px}
+main{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+.view{display:none}.view.on{display:block;animation:pop .25s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.view.on{animation:none}.flip-in{transition:none!important}}
+.box{background:var(--card);border:3px solid var(--ink);border-radius:20px;box-shadow:5px 5px 0 var(--ink);padding:20px;margin:18px 0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;padding:12px 18px;border:3px solid var(--ink);border-radius:16px;background:var(--coral);color:#fff;font:800 19px "Baloo 2",sans-serif;box-shadow:4px 4px 0 var(--ink);cursor:pointer;margin-top:12px}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.alt{background:var(--card);color:var(--ink)}.btn.go{background:var(--teal);color:#fff}
+.btn:focus-visible,.chip:focus-visible,input:focus-visible,.seat:focus-visible,.step button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.back{background:none;border:0;color:var(--ink);font:800 16px Nunito;min-height:44px;padding:0 4px;cursor:pointer;text-decoration:underline}
+.lead{font-size:17px;margin:8px 0 0}.muted{color:var(--muted)}.small{font-size:14px}
+.hero{display:block;width:100%;height:auto;margin:6px 0 2px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:48px;height:48px;border:3px solid var(--ink);border-radius:14px;background:var(--soft);color:var(--ink);font:800 24px "Baloo 2";cursor:pointer}
+.step output{font:800 28px "Baloo 2";min-width:2ch;text-align:center}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}
+.chip{min-height:48px;border:3px solid var(--ink);border-radius:14px;background:var(--card);color:var(--ink);font:800 15px Nunito;cursor:pointer;padding:6px 10px;text-align:start}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg{display:flex;gap:8px}.seg .chip{flex:1;text-align:center}
+label.tog{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer}
+label.tog input{width:26px;height:26px;accent-color:var(--teal)}
+input[type=text]{width:100%;min-height:52px;border:3px solid var(--ink);border-radius:14px;background:var(--card);color:var(--ink);font:800 18px Nunito;padding:8px 14px}
+#codeIn{font:800 34px "Baloo 2";letter-spacing:.2em;text-align:center;text-transform:uppercase}
+.code{font:800 clamp(48px,15vw,72px) "Baloo 2";letter-spacing:.14em;text-align:center;line-height:1;margin:10px 0;color:var(--ink)}
+.names{display:grid;gap:8px;margin-top:10px}
+.seats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.seat{aspect-ratio:1;border:3px solid var(--ink);border-radius:14px;background:var(--soft);color:var(--ink);font:800 24px "Baloo 2";cursor:pointer}
+.err{color:var(--coral);font-weight:800;min-height:1.5em;margin:6px 0 0}
+.card{position:relative;min-height:300px;border:4px solid var(--ink);border-radius:24px;box-shadow:6px 6px 0 var(--ink);cursor:pointer;display:grid;place-items:center;text-align:center;padding:24px;background:repeating-linear-gradient(45deg,#d4146f 0 18px,#e83d8b 18px 36px);color:#fff;user-select:none;width:100%;font:inherit}
+.card.shown{background:var(--card);color:var(--ink)}
+.card.shown.imp{background:#2a1a12;color:#ffd98a}
+.hi{font-family:"Tiro Devanagari Hindi",serif;font-size:20px;margin:4px 0 0;color:var(--coral)}
+:root[data-theme=dark] .hi{color:#ff7fb6}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hi{color:#ff7fb6}}
+.toran{display:block;width:calc(100% + 32px);margin:-20px -16px 0;height:auto}
+.card .big{font:800 clamp(36px,11vw,54px) "Baloo 2";line-height:1;margin:8px 0;overflow-wrap:anywhere}
+.tag{display:inline-block;border:2px solid currentColor;border-radius:99px;padding:2px 12px;font-size:14px;font-weight:800}
+.timer{font:800 64px "Baloo 2";text-align:center;line-height:1;margin:8px 0;font-variant-numeric:tabular-nums}
+.timer.done{color:var(--coral)}
+.btns2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btns2 .btn{margin-top:0}
+ol.how{padding-left:22px;margin:10px 0 0}ol.how li{margin:6px 0}
+.answer{margin-top:14px;padding:16px;border:3px dashed var(--ink);border-radius:16px;text-align:center}
+.pill{display:inline-block;background:var(--soft);border:2px solid var(--ink);border-radius:12px;padding:2px 10px;margin:3px;font-weight:800}
+</style>
+</head>
+<body>
+<main>
+
+<!-- HOME -->
+<section class="view on" id="v-home">
+  <svg class="toran" viewBox="0 0 600 70" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+    <rect width="600" height="8" fill="#007f73"/>
+    <path d="M0 6 Q300 40 600 6" stroke="#2a1a12" stroke-width="2" fill="none" opacity=".5"/>
+    <defs><g id="leaf"><path d="M0 0 C-9 14 -7 30 0 40 C7 30 9 14 0 0Z" fill="#2e8b3a" stroke="#1d5c26" stroke-width="2"/></g>
+    <g id="flw"><circle r="11" fill="#ff8c00"/><circle r="11" fill="none" stroke="#e85d00" stroke-width="3" stroke-dasharray="4 3"/><circle r="4" fill="#ffd23f"/></g></defs>
+  </svg>
+  <svg class="hero" viewBox="0 0 520 190" role="img" aria-label="Five round party characters; the one in the middle wears a mask">
+    <defs>
+      <g id="kid"><ellipse cx="0" cy="62" rx="40" ry="7" fill="#1d1b33" opacity=".18"/><path d="M-38 58 C-44 0 -26 -38 0 -38 C26 -38 44 0 38 58 Z" fill="currentColor" stroke="#1d1b33" stroke-width="4"/><path d="M-22 -22 C-14 -30 -4 -32 4 -31" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".55"/><circle cx="-12" cy="2" r="6" fill="#1d1b33"/><circle cx="12" cy="2" r="6" fill="#1d1b33"/><path d="M-10 20 Q0 29 10 20" stroke="#1d1b33" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+    </defs>
+    <use href="#kid" x="62" y="110" style="color:#1fa595"/>
+    <use href="#kid" x="161" y="104" style="color:#ff8fab"/>
+    <use href="#kid" x="359" y="104" style="color:#7cc6fe"/>
+    <use href="#kid" x="458" y="110" style="color:#a3e36b"/>
+    <g transform="translate(260 96)">
+      <use href="#kid" style="color:#d4146f"/>
+      <path d="M-40 -6 Q0 -18 40 -6 L38 12 Q0 2 -38 12 Z" fill="#1d1b33"/>
+      <circle cx="-13" cy="3" r="5" fill="#fff"/><circle cx="13" cy="3" r="5" fill="#fff"/>
+      <text x="0" y="-50" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="44" fill="#1d1b33">?</text>
+    </g>
+  </svg>
+  <h1>Kaun Hai Imposter?</h1>
+  <p class="hi" lang="hi">कौन है इम्पोस्टर?</p>
+  <p class="lead">Desi words, full masti! Everyone gets the same secret word, from biryani to Taj Mahal, except the imposter. Give clues, catch the faker and vote them out. For 3 to 15 players, ages 8 and up.</p>
+  <button class="btn" id="goHost">Host a game (everyone uses their own phone)</button>
+  <button class="btn go" id="goJoin">Join with a code</button>
+  <button class="btn alt" id="goLocal">Play on one phone (pass it around the room)</button>
+  <div class="box">
+    <h3>How to play</h3>
+    <ol class="how">
+      <li>Everyone looks at their secret card without showing anyone.</li>
+      <li>Starting with the named player, each person says <b>one word or short clue</b> about the secret word. Don't make it too obvious!</li>
+      <li>The imposter doesn't know the word. They have to bluff and blend in.</li>
+      <li>After a round or two of clues, talk it over and vote. If you catch the imposter, they get one guess at the word. Guess right and the imposter wins anyway!</li>
+    </ol>
+  </div>
+</section>
+
+<!-- SETUP -->
+<section class="view" id="v-setup">
+  <button class="back" data-home>← Back</button>
+  <h2 id="setupTitle">Set up the game</h2>
+  <div class="box">
+    <div class="row"><h3>Players</h3>
+      <div class="step"><button id="pMinus" aria-label="Fewer players">−</button><output id="pOut">6</output><button id="pPlus" aria-label="More players">+</button></div>
+    </div>
+    <div id="namesWrap" hidden>
+      <p class="small muted" style="margin:10px 0 0">Names (optional)</p>
+      <div class="names" id="names"></div>
+    </div>
+  </div>
+  <div class="box">
+    <h3>Imposters</h3>
+    <div class="seg" id="impSeg" style="margin-top:10px"></div>
+    <label class="tog" style="margin-top:10px"><input type="checkbox" id="hint" checked> Tell the imposter the genre (easier, good for younger players)</label>
+  </div>
+  <div class="box">
+    <h3>Genre</h3>
+    <div class="chips" id="genres"></div>
+  </div>
+  <button class="btn" id="startBtn">Create game</button>
+</section>
+
+<!-- LOBBY (host) -->
+<section class="view" id="v-lobby">
+  <button class="back" data-home>← Back</button>
+  <h2>Your game is ready</h2>
+  <div class="box" style="text-align:center">
+    <p class="muted" style="margin:0">Game code</p>
+    <div class="code" id="lobbyCode">—</div>
+    <p class="small" id="lobbyInfo"></p>
+    <button class="btn alt" id="copyBtn">Copy invite message</button>
+  </div>
+  <div class="box">
+    <h3>Next steps</h3>
+    <ol class="how">
+      <li>Send this page's link to your friends and tell them the code.</li>
+      <li>Everyone counts off so each person has their own number, from 1 to <span id="lobbyN">6</span>.</li>
+      <li>Each player taps <b>Join with a code</b>, types the code and picks their number.</li>
+    </ol>
+  </div>
+  <p class="small muted" style="margin:0">You're playing too. Pick your number:</p>
+  <div class="seats" id="hostSeats"></div>
+</section>
+
+<!-- JOIN -->
+<section class="view" id="v-join">
+  <button class="back" data-home>← Back</button>
+  <h2>Join a game</h2>
+  <div class="box">
+    <label for="codeIn"><h3>Game code</h3></label>
+    <input type="text" id="codeIn" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE" style="margin-top:10px">
+    <p class="err" id="codeErr"></p>
+    <div id="joinSeatsWrap" hidden>
+      <p class="small" id="joinInfo" style="margin:4px 0 0"></p>
+      <h3 style="margin-top:12px">Pick your number</h3>
+      <div class="seats" id="joinSeats"></div>
+    </div>
+  </div>
+</section>
+
+<!-- PASS (local) -->
+<section class="view" id="v-pass">
+  <div class="box" style="text-align:center;padding:36px 20px">
+    <p class="muted" style="margin:0" id="passCount"></p>
+    <h2 style="margin-top:6px">Pass the phone to</h2>
+    <div class="code" style="letter-spacing:0;font-size:clamp(36px,11vw,56px);overflow-wrap:anywhere" id="passName"></div>
+    <p class="small muted">No peeking, baaki sab!</p>
+    <button class="btn go" id="passGo">I'm ready, show my card</button>
+  </div>
+  <button class="back" data-home>Quit game</button>
+</section>
+
+<!-- PLAY -->
+<section class="view" id="v-play">
+  <div class="row"><button class="back" data-home>← Leave</button><span class="tag" id="playBadge"></span></div>
+  <div id="cardWrap">
+    <button class="card" id="card" aria-live="polite"></button>
+    <p class="small muted" style="text-align:center;margin:10px 0 0" id="cardNote">Tap the card to peek. Tap again to hide.</p>
+    <button class="btn go" id="passNext" hidden>Hide &amp; pass it on</button>
+  </div>
+  <div id="talk">
+    <div class="box">
+      <h3 id="starter"></h3>
+      <p class="small muted" style="margin:4px 0 0">Go around once or twice giving clues, then discuss and vote.</p>
+      <div class="timer" id="timer" aria-live="off">3:00</div>
+      <div class="seg" id="durSeg"></div>
+      <div class="btns2" style="margin-top:12px"><button class="btn go" id="tStart">Start timer</button><button class="btn alt" id="tReset">Reset</button></div>
+    </div>
+    <button class="btn alt" id="revealBtn">Reveal the answer</button>
+    <div class="answer" id="answer" hidden></div>
+    <button class="btn" id="nextRound">Next round</button>
+    <p class="small muted" id="nextNote" style="text-align:center"></p>
+  </div>
+</section>
+
+</main>
+<script>
+{
+const G=[
+{n:"Indian food",w:["Biryani","Masala dosa","Idli sambar","Butter chicken","Paneer tikka","Rajma chawal","Chole bhature","Dal makhani","Aloo paratha","Poha","Upma","Khichdi","Pav bhaji","Dhokla","Thali","Rasam","Naan","Pulao","Uttapam","Kadhi chawal","Litti chokha","Palak paneer","Appam","Curd rice"]},
+{n:"Street food & chai",w:["Pani puri","Bhel puri","Samosa","Kachori","Momos","Papdi chaat","Sev puri","Dabeli","Pakoda","Kathi roll","Aloo tikki","Masala chai","Lassi","Sugarcane juice","Bhutta","Vada pav","Maggi","Banana chips","Nimbu pani","Dahi puri","Misal pav","Bread pakoda","Coconut water","Frankie"]},
+{n:"Mithai",w:["Gulab jamun","Jalebi","Rasgulla","Ladoo","Kaju katli","Barfi","Rasmalai","Kheer","Peda","Mysore pak","Soan papdi","Kulfi","Modak","Gajar halwa","Sandesh","Payasam","Imarti","Ghevar","Malpua","Shrikhand","Chikki","Rabri","Petha","Coconut barfi"]},
+{n:"Festivals",w:["Diwali","Holi","Raksha Bandhan","Eid","Christmas","Navratri","Durga Puja","Ganesh Chaturthi","Pongal","Onam","Lohri","Makar Sankranti","Baisakhi","Janmashtami","Dussehra","Bihu","Gurpurab","Independence Day","Republic Day","Children's Day","Chhath Puja","Ugadi","Kite festival","Garba night"]},
+{n:"Cities & places",w:["Mumbai","Delhi","Kolkata","Chennai","Bengaluru","Hyderabad","Jaipur","Goa","Kerala backwaters","Shimla","Manali","Ladakh","Varanasi","Agra","Rishikesh","Darjeeling","Ooty","Andaman Islands","Rann of Kutch","Kashmir","Mysuru","Pune","Amritsar","Udaipur"]},
+{n:"Monuments",w:["Taj Mahal","Qutub Minar","India Gate","Red Fort","Gateway of India","Charminar","Hawa Mahal","Golden Temple","Lotus Temple","Mysore Palace","Victoria Memorial","Statue of Unity","Ajanta Caves","Konark Sun Temple","Meenakshi Temple","Sanchi Stupa","Amer Fort","Howrah Bridge","Jantar Mantar","Gol Gumbaz","Hampi","Humayun's Tomb","Rashtrapati Bhavan","Mehrangarh Fort"]},
+{n:"Animals of India",w:["Bengal tiger","Peacock","Elephant","Cow","Monkey","Cobra","One-horned rhino","Asiatic lion","Camel","Parrot","Mongoose","Squirrel","Buffalo","Crow","Snow leopard","Gharial","Sloth bear","Red panda","Kingfisher","Myna","Goat","Donkey","Lizard (chipkali)","Owl"]},
+{n:"Cricket",w:["Sixer","Wicket","Bowler","Umpire","Stumps","LBW","Century","Run out","Captain","Wicketkeeper","Gully cricket","IPL","World Cup","Free hit","Hat-trick","Duck","Boundary","Toss","Pitch","Helmet","Bat","Tennis-ball cricket","Super over","Commentator"]},
+{n:"Bollywood style",w:["Hero","Villain","Dance number","Interval","Movie hall","Climax","Fight scene","Love song","Rain song","Double role","Slow motion","Trailer","Box office","Hero's entry","Sad song","Stunt","Director","Award show","Famous dialogue","Lost-and-found brothers","Song in Switzerland","Comedian sidekick","Happy ending","Wedding song"]},
+{n:"Desi games",w:["Kabaddi","Kho-kho","Gilli-danda","Carrom","Ludo","Snakes and ladders","Kite flying","Lattu","Pitthu (seven stones)","Antakshari","Chor-police","Chhupan chhupai","Kanche (marbles)","Chess","Langdi","Stapu (hopscotch)","Musical chairs","Dumb charades","Business board game","Taash (cards)","Tug of war","Statue game","Pallanguzhi","Lock and key"]},
+{n:"Desi home",w:["Pressure cooker","Tiffin box","Steel glass","Tulsi plant","Rangoli","Ceiling fan","Mixer grinder","Tava","Belan (rolling pin)","Pickle jar","Diya","Mosquito net","Charpai","Water filter","Gas cylinder","Bucket and mug","Jhoola","Pooja room","Chappal","Inverter","Air cooler","Masala dabba","Almirah","Doodhwala"]},
+{n:"Shaadi time",w:["Mehendi","Sangeet","Baraat","Haldi","Dulha","Dulhan","Ghodi","Band baaja","Varmala","Mandap","Pheras","Shehnai","Lehenga","Sherwani","Wedding buffet","Joota chupai","Vidaai","Reception","Shagun envelope","Dhol","Safa (turban)","Fireworks","Wedding photographer","Bangles"]},
+{n:"Getting around",w:["Auto-rickshaw","Mumbai local","Metro","Cycle rickshaw","Bullock cart","Tonga","Scooter","Bullet bike","Double-decker bus","Houseboat","Tractor","Truck (Horn OK Please)","Toy train","Ambulance","Cab","Tempo","Shikara","Ferry","Jeep","Sleeper bus","Airplane","Camel cart","E-rickshaw","Rajdhani Express"]},
+{n:"Stories & legends",w:["Akbar and Birbal","Tenali Raman","Panchatantra","Monkey and crocodile","Thirsty crow","Vikram and Betaal","Ali Baba","Magic lamp","Flying carpet","Rakshas","Pari (fairy)","Talking parrot","Raja and Rani","Hidden treasure","Lion and mouse","Hare and tortoise","Golden goose","Mowgli","Clever fox","Bhoot","Dadi's bedtime story","Sindbad","Wise old owl","Brave princess"]},
+{n:"Clothes & style",w:["Saree","Kurta","Dhoti","Lungi","Salwar kameez","Lehenga","Pagdi","Bindi","Bangles","Jhumka","Dupatta","Nehru jacket","Mojari","Kolhapuri chappal","Payal","Nose ring","Shawl","School uniform","Sherwani","Gamcha","Topi","Churidar","Kajal","Mehendi design"]}
+];
+const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const maxImp=p=>p<=5?1:p<=9?2:3;
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+function enc(c){let n=(((c.seed*16+c.g)*13+(c.p-3))*3+(c.i-1))*2+(c.h?1:0),s="";for(let k=0;k<5;k++){s=A[n%32]+s;n=Math.floor(n/32)}return s}
+function dec(s){s=(s||"").toUpperCase().trim();if(s.length!==5)return null;let n=0;for(const ch of s){const x=A.indexOf(ch);if(x<0)return null;n=n*32+x}
+  const h=n%2;n=Math.floor(n/2);const i=n%3+1;n=Math.floor(n/3);const p=n%13+3;n=Math.floor(n/13);const g=n%16;const seed=Math.floor(n/16);
+  if(seed>=10000||i>maxImp(p))return null;return{g,p,i,h:!!h,seed}}
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function deal(c){const r=rng(c.seed*7919+c.g*104729+c.p*131+c.i*17+3);for(let k=0;k<5;k++)r();
+  const gi=c.g?c.g-1:Math.floor(r()*G.length);const list=G[gi].w;const word=list[Math.floor(r()*list.length)];
+  const seats=[...Array(c.p).keys()];for(let k=seats.length-1;k>0;k--){const j=Math.floor(r()*(k+1));[seats[k],seats[j]]=[seats[j],seats[k]]}
+  return{genre:G[gi].n,word,imps:seats.slice(0,c.i).sort((a,b)=>a-b),starter:Math.floor(r()*c.p)}}
+
+let S={mode:"online",cfg:{g:0,p:6,i:1,h:true,seed:0},seat:0,names:[],idx:0,round:1,d:null};
+let setup=store.get("imp-setup",{p:6,i:1,g:0,h:true});
+let names=store.get("imp-names",[]);
+
+function show(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id===id));window.scrollTo(0,0)}
+document.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>{stopTimer();try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}show("v-home")});
+
+/* ---------- setup ---------- */
+function renderSetup(){
+  $("pOut").textContent=setup.p;
+  if(setup.i>maxImp(setup.p))setup.i=maxImp(setup.p);
+  $("impSeg").innerHTML=[1,2,3].filter(n=>n<=maxImp(setup.p)).map(n=>`<button class="chip" data-i="${n}" aria-pressed="${n===setup.i}">${n}</button>`).join("")+(maxImp(setup.p)<3?`<span class="small muted" style="align-self:center">More players unlock more imposters</span>`:"");
+  $("genres").innerHTML=["Mix it up",...G.map(x=>x.n)].map((n,k)=>`<button class="chip" data-g="${k}" aria-pressed="${k===setup.g}">${esc(n)}</button>`).join("");
+  $("hint").checked=setup.h;
+  if(S.mode==="local"){
+    const cur=[...document.querySelectorAll("#names input")].map(x=>x.value);if(cur.length)names=cur;
+    $("names").innerHTML=Array.from({length:setup.p},(_,k)=>`<input type="text" maxlength="16" aria-label="Player ${k+1} name" placeholder="Player ${k+1}" value="${esc(names[k]||"")}">`).join("");
+  }
+}
+$("pMinus").onclick=()=>{if(setup.p>3){setup.p--;renderSetup()}};
+$("pPlus").onclick=()=>{if(setup.p<15){setup.p++;renderSetup()}};
+$("impSeg").onclick=e=>{const b=e.target.closest("[data-i]");if(b){setup.i=+b.dataset.i;renderSetup()}};
+$("genres").onclick=e=>{const b=e.target.closest("[data-g]");if(b){setup.g=+b.dataset.g;renderSetup()}};
+$("hint").onchange=e=>setup.h=e.target.checked;
+function openSetup(mode){S.mode=mode;$("namesWrap").hidden=mode!=="local";$("setupTitle").textContent=mode==="local"?"One-phone game":"Host a game";$("startBtn").textContent=mode==="local"?"Start game":"Create game";$("names").innerHTML="";renderSetup();show("v-setup")}
+$("goHost").onclick=()=>openSetup("online");
+$("goLocal").onclick=()=>openSetup("local");
+$("goJoin").onclick=()=>{$("codeIn").value="";$("codeErr").textContent="";$("joinSeatsWrap").hidden=true;show("v-join");$("codeIn").focus()};
+
+$("startBtn").onclick=()=>{
+  store.set("imp-setup",setup);
+  S.cfg={g:setup.g,p:setup.p,i:setup.i,h:setup.h,seed:Math.floor(Math.random()*10000)};S.round=1;
+  if(S.mode==="local"){
+    S.names=[...document.querySelectorAll("#names input")].map((x,k)=>x.value.trim()||`Player ${k+1}`);
+    store.set("imp-names",[...document.querySelectorAll("#names input")].map(x=>x.value.trim()));
+    startLocal();
+  }else{openLobby()}
+};
+
+/* ---------- online ---------- */
+function infoLine(c){return `${c.p} players · ${c.i} imposter${c.i>1?"s":""} · ${c.g?G[c.g-1].n:"Mixed genres"}${c.h?" · imposter gets a hint":""}`}
+function seatsHTML(n){return Array.from({length:n},(_,k)=>`<button class="seat" data-s="${k}" aria-label="Player ${k+1}">${k+1}</button>`).join("")}
+function setHash(code){try{history.replaceState(null,"","#"+code)}catch(e){}}
+function openLobby(){const code=enc(S.cfg);$("lobbyCode").textContent=code;$("lobbyInfo").textContent=infoLine(S.cfg);$("lobbyN").textContent=S.cfg.p;$("hostSeats").innerHTML=seatsHTML(S.cfg.p);$("copyBtn").textContent="Copy invite message";setHash(code);show("v-lobby")}
+$("copyBtn").onclick=async()=>{const code=enc(S.cfg);const msg=`Aaja! Join my "Kaun Hai Imposter?" game! Open the game link, tap "Join with a code" and enter: ${code}`;
+  try{await navigator.clipboard.writeText(msg);$("copyBtn").textContent="Copied! Paste it in your group chat"}catch(e){$("copyBtn").textContent="Couldn't copy. Just tell them: "+code}};
+$("hostSeats").onclick=e=>{const b=e.target.closest("[data-s]");if(b){S.seat=+b.dataset.s;startOnline()}};
+
+$("codeIn").oninput=e=>{const v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"");e.target.value=v;$("codeErr").textContent="";$("joinSeatsWrap").hidden=true;
+  if(v.length===5){const c=dec(v);if(!c){$("codeErr").textContent="Hmm, that code doesn't work. Check the letters with your host.";return}
+    S.mode="online";S.cfg=c;S.round=1;$("joinInfo").textContent=infoLine(c);$("joinSeats").innerHTML=seatsHTML(c.p);$("joinSeatsWrap").hidden=false}};
+$("joinSeats").onclick=e=>{const b=e.target.closest("[data-s]");if(b){S.seat=+b.dataset.s;setHash(enc(S.cfg));startOnline()}};
+
+function startOnline(){S.d=deal(S.cfg);$("cardWrap").hidden=false;$("passNext").hidden=true;$("cardNote").hidden=false;$("talk").hidden=false;
+  $("playBadge").textContent=`You're player ${S.seat+1} · Code ${enc(S.cfg)}`;
+  renderCard(S.d.imps.includes(S.seat));
+  $("starter").textContent=`Player ${S.d.starter+1} gives the first clue`;
+  $("nextNote").textContent="Everyone taps Next round to get new words. Your new code will match the host's.";
+  resetTalk();show("v-play")}
+
+/* ---------- local ---------- */
+function startLocal(){S.d=deal(S.cfg);S.idx=0;passScreen()}
+function passScreen(){$("passCount").textContent=`Card ${S.idx+1} of ${S.cfg.p}`;$("passName").textContent=S.names[S.idx];show("v-pass")}
+$("passGo").onclick=()=>{$("cardWrap").hidden=false;$("talk").hidden=true;$("passNext").hidden=false;$("cardNote").hidden=false;
+  $("playBadge").textContent=S.names[S.idx];$("passNext").textContent=S.idx===S.cfg.p-1?"Hide card, everyone's ready":"Hide & pass it on";
+  renderCard(S.d.imps.includes(S.idx));show("v-play")};
+$("passNext").onclick=()=>{S.idx++;if(S.idx<S.cfg.p){passScreen();return}
+  $("cardWrap").hidden=true;$("talk").hidden=false;$("playBadge").textContent=`Round ${S.round}`;
+  $("starter").textContent=`${S.names[S.d.starter]} gives the first clue`;$("nextNote").textContent="";resetTalk();show("v-play")};
+
+/* ---------- card ---------- */
+let shown=false,isImp=false;
+function renderCard(imp){isImp=imp;shown=false;paintCard()}
+function paintCard(){const c=$("card");c.classList.toggle("shown",shown);c.classList.toggle("imp",shown&&isImp);
+  if(!shown){c.innerHTML=`<div><div class="big">?</div><b style="font-size:20px">Tap to see your secret</b><br><span class="small">Hide the screen from others</span></div>`;return}
+  if(isImp)c.innerHTML=`<div><span class="tag">Shh… chup chaap!</span><div class="big">You're the IMPOSTER</div><p style="margin:6px 0 0">${S.cfg.h?`The genre is <b>${esc(S.d.genre)}</b>. Blend in, bhai!`:"No hints for you. Listen closely and bluff!"}</p></div>`;
+  else c.innerHTML=`<div><span class="tag">${esc(S.d.genre)}</span><div class="big">${esc(S.d.word)}</div><p style="margin:6px 0 0">Give clues, but don't give it away, yaar!</p></div>`}
+$("card").onclick=()=>{shown=!shown;paintCard()};
+
+/* ---------- timer / reveal / next ---------- */
+let dur=store.get("imp-dur",180),left=dur,tid=null,armed=null;
+function fmt(s){return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`}
+function drawTimer(){$("timer").textContent=fmt(left);$("timer").classList.toggle("done",left===0)}
+function stopTimer(){clearInterval(tid);tid=null;$("tStart").textContent="Start timer"}
+function renderDur(){$("durSeg").innerHTML=[60,120,180,300].map(s=>`<button class="chip" data-d="${s}" aria-pressed="${s===dur}">${s/60} min</button>`).join("")}
+$("durSeg").onclick=e=>{const b=e.target.closest("[data-d]");if(!b)return;dur=+b.dataset.d;store.set("imp-dur",dur);stopTimer();left=dur;drawTimer();renderDur()};
+$("tStart").onclick=()=>{if(tid){stopTimer();$("tStart").textContent="Resume";return}if(left===0)left=dur;
+  $("tStart").textContent="Pause";tid=setInterval(()=>{left--;drawTimer();if(left<=0){left=0;drawTimer();stopTimer();$("tStart").textContent="Time's up! Vote now"}},1000)};
+$("tReset").onclick=()=>{stopTimer();left=dur;drawTimer()};
+function resetTalk(){stopTimer();left=dur;drawTimer();renderDur();$("answer").hidden=true;$("revealBtn").hidden=false;$("revealBtn").textContent="Reveal the answer";clearTimeout(armed);armed=null}
+$("revealBtn").onclick=()=>{if(!armed){$("revealBtn").textContent="Sure? Tap again to reveal";armed=setTimeout(()=>{armed=null;$("revealBtn").textContent="Reveal the answer"},3000);return}
+  clearTimeout(armed);armed=null;stopTimer();
+  const who=S.d.imps.map(k=>`<span class="pill">${esc(S.mode==="local"?S.names[k]:"Player "+(k+1))}</span>`).join("");
+  $("answer").innerHTML=`<p style="margin:0" class="muted">The secret word was</p><div class="code" style="letter-spacing:0;font-size:clamp(34px,10vw,48px)">${esc(S.d.word)}</div><p style="margin:0 0 4px">${S.d.imps.length>1?"The imposters were":"The imposter was"}</p>${who}`;
+  $("answer").hidden=false;$("revealBtn").hidden=true};
+$("nextRound").onclick=()=>{S.round++;
+  if(S.mode==="local"){S.cfg.seed=Math.floor(Math.random()*10000);startLocal();return}
+  S.cfg.seed=(S.cfg.seed+1)%10000;setHash(enc(S.cfg));startOnline()};
+
+/* ---------- toran ---------- */
+{const t=document.querySelector(".toran");let s="";for(let k=0;k<20;k++){const x=15+k*30,y=6+34*Math.sin(Math.PI*x/600)*0.95;
+  s+=k%2?`<use href="#leaf" transform="translate(${x} ${y})"/>`:`<use href="#flw" transform="translate(${x} ${y+12})"/><use href="#flw" transform="translate(${x} ${y+34}) scale(.8)"/>`}
+ t.insertAdjacentHTML("beforeend",s)}
+
+/* ---------- link with a code ---------- */
+const hc=location.hash.slice(1).toUpperCase();
+if(/^[A-Z2-9]{5}$/.test(hc)&&dec(hc)){show("v-join");$("codeIn").value=hc;$("codeIn").dispatchEvent(new Event("input"))}
+}
+</script>
+</body>
+</html>
